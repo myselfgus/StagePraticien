@@ -1,0 +1,249 @@
+/* Filete (29/11/2026): a linguagem visual comum das páginas do Dr. Gustavo — página do médico (data-theme="medico",
+   esmeralda), página do paciente (data-theme="paciente", índigo) e WLS. Vem por último, depois do SettlerUI, da
+   tipografia, da superfície e da cor da página, e só troca aparência: nenhum layout nem script depende dela.
+   Fonte: o design system "Filete" (tokens.json, Luz.md, Materiais.md, Movimento.md).
+   - Barra do topo e base do pé da tela: superfície única de borda a borda (branco a 90%, desfoque de 16px), fio de 1px
+     do lado do conteúdo.
+   - Luz: só o fio no topo da página (2px no computador, 1px no celular), sem cone nem esfumado embaixo; a caixa de
+     mensagem em foco acende por dentro uma cor clara que sobe da borda de baixo e se move de leve, com um fio bem fino
+     e parado na borda de baixo (1px), que só existe com a caixa em foco; com o modelo pensando, a
+     caixa toda fica colorida e a cor se move como fumaça, com ou sem foco.
+   - Janelas, folhas e painéis em acrílico com borda branca; véu claro; pegador da folha na cor da página. */
+
+:root:root {
+  --ft-branco: #ffffff;
+  --ft-tinta: #0a0a0a;
+  --ft-tinta-apagada: #52525b;
+  --ft-linha: #e4e4e7;
+  --ft-linha-forte: #d4d4d8;
+  --ft-acento: oklch(50% 0.113 162);
+  --ft-acento-cursor: #00603f;
+  --ft-acento-toque: #004d32;
+  --ft-acento-suave: #eaf2ee;
+  --ft-acento-linha: #a9cab8;
+  --ft-acento-coluna: #f1f5f3;
+  --ft-brilho-fio: 0 0 4px #00764fa6;
+  --ft-brilho-fio-celular: 0 0 2px #00764f80;
+  --ft-vidro: rgba(255, 255, 255, 0.62);
+  --ft-vidro-caixa: rgba(255, 255, 255, 0.35);
+  --ft-base: rgba(252, 252, 252, 0.9);
+  --ft-acrilico: rgba(255, 255, 255, 0.72);
+  --ft-veu: rgba(250, 250, 250, 0.55);
+  --ft-borda-branca: rgba(255, 255, 255, 0.78);
+  --ft-realce: rgba(255, 255, 255, 0.98);
+  --ft-contorno-fora: rgba(17, 17, 27, 0.10);
+  --ft-sombra-1: 0 0 0 0.5px rgba(24, 24, 27, 0.06), 0 1px 3px rgba(24, 24, 27, 0.05);
+  --ft-sombra-vidro: inset 0 0 0 1px rgba(255, 255, 255, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 0 0 0.5px rgba(17, 17, 27, 0.10), 0 1px 2px rgba(17, 17, 27, 0.07), 0 4px 10px -4px rgba(17, 17, 27, 0.16);
+  --ft-sombra-janela: inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 0.5px rgba(17, 17, 27, 0.10), 0 24px 60px -18px rgba(17, 17, 27, 0.35);
+  --ft-sombra-flutuante: inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 0.5px rgba(17, 17, 27, 0.10), 0 12px 32px -8px rgba(17, 17, 27, 0.22);
+  --ft-filtro-vidro: blur(18px) saturate(1.5);
+  --ft-filtro-base: blur(16px) saturate(1.4);
+  --ft-filtro-acrilico: blur(24px) saturate(1.6);
+  --ft-filtro-veu: blur(6px);
+  --ft-refletor-recuo: 14%;
+  --ft-refletor-altura: 2px;
+  --ft-fio-caixa: 1px;
+  --ft-luz-caixa: 6%;
+  --ft-luz-pensar: 16%;
+  --ft-dur-cor: 150ms;
+  --ft-dur-veu: 200ms;
+  --ft-dur-luz: 700ms;
+  --ft-dur-respirar: 7s;
+  --ft-dur-pensar: 6s;
+  --ft-curva-assentar: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ft-curva-conteudo: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ft-raio-cartao: 16px;
+  --ft-raio-janela: 20px;
+}
+:root:root[data-theme="paciente"] {
+  --ft-acento: oklch(50% 0.17 268);
+  --ft-acento-cursor: #2e469f;
+  --ft-acento-toque: #243881;
+  --ft-acento-suave: #ecf0fb;
+  --ft-acento-linha: #afc0ec;
+  --ft-acento-coluna: #f1f4fa;
+  --ft-brilho-fio: 0 0 4px #3a58c3a6;
+  --ft-brilho-fio-celular: 0 0 2px #3a58c380;
+}
+:root:root { --ft-fio-1: var(--ft-acento); --ft-fio-2: var(--ft-acento); --ft-fio-3: var(--ft-acento); }
+
+/* A cor da página do Filete no lugar das cores de página que já existiam (médico: --acento; paciente: --accent). */
+:root:root[data-theme] {
+  --acento: var(--ft-acento);
+  --acento-hover: var(--ft-acento-cursor);
+  --acento-press: var(--ft-acento-toque);
+  --acento-suave: var(--ft-acento-suave);
+  --acento-linha: var(--ft-acento-linha);
+}
+:root:root[data-theme="paciente"] {
+  --accent: var(--ft-acento);
+  --primary: var(--ft-acento);
+  --primary-hover: var(--ft-acento-cursor);
+  --primary-press: var(--ft-acento-toque);
+  --accent-soft: var(--ft-acento-suave);
+  --accent-linha: var(--ft-acento-linha);
+}
+
+/* ── Barra do topo: superfície única de borda a borda, fio de 1px embaixo ── */
+:root:root[data-theme] .app-top {
+  position: relative;
+  background: var(--ft-base);
+  -webkit-backdrop-filter: var(--ft-filtro-base); backdrop-filter: var(--ft-filtro-base);
+  border-bottom: 0;
+  box-shadow: 0 1px 0 var(--ft-contorno-fora), 0 8px 24px -18px rgba(17, 17, 27, 0.18);
+}
+/* Fio do topo (o refletor): só aqui, na borda de cima da barra; cresce do centro ao abrir a página. É a única luz da
+   página: nada cai dele nem sobe do pé da tela. */
+:root:root[data-theme] .app-top::before {
+  content: ""; position: absolute; top: 0; left: var(--ft-refletor-recuo); right: var(--ft-refletor-recuo);
+  height: var(--ft-refletor-altura); z-index: 2; pointer-events: none; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--ft-fio-1) 22%, var(--ft-fio-2) 50%, var(--ft-fio-3) 78%, transparent);
+  box-shadow: var(--ft-brilho-fio);
+  transform-origin: 50% 50%;
+  animation: ft-acende var(--ft-dur-luz) var(--ft-curva-assentar) both;
+}
+/* ── Base do pé da tela: caixa de mensagem e destinos numa superfície única ── */
+:root:root[data-theme] .dock {
+  background: var(--ft-base);
+  -webkit-backdrop-filter: var(--ft-filtro-base); backdrop-filter: var(--ft-filtro-base);
+  border-top: 0;
+  box-shadow: inset 0 1px 0 var(--ft-realce), 0 -1px 0 var(--ft-contorno-fora), 0 -8px 24px -18px rgba(17, 17, 27, 0.18);
+}
+
+/* Caixa de mensagem: sólida no computador, sem anel em volta no foco. */
+:root:root[data-theme] .caixa.caixa {
+  position: relative !important; isolation: isolate !important; overflow: hidden !important;
+  background: var(--ft-branco) !important;
+  border: 1px solid var(--ft-linha) !important;
+  box-shadow: var(--ft-sombra-1) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  transition: border-color var(--ft-dur-cor) !important;
+}
+:root:root[data-theme] .caixa.caixa:focus-within,
+:root:root[data-theme] .caixa.caixa:hover,
+:root:root[data-theme] .caixa.caixa.is-selected { border-color: var(--ft-linha) !important; box-shadow: var(--ft-sombra-1) !important; }
+:root:root[data-theme] .caixa.caixa > :not(.sr) { position: relative; z-index: 1; }
+/* Luz da caixa: cor bem clara que sobe da borda de baixo e ocupa a caixa até em cima, movendo-se de leve. */
+:root:root[data-theme] .caixa.caixa::before {
+  content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important; opacity: 0 !important;
+  border-radius: inherit !important; border: 0 !important; box-shadow: none !important; filter: none !important; -webkit-mask: none !important; mask: none !important;
+  transform: scaleY(0.3) !important; transform-origin: 50% 100% !important;
+  background-image:
+    radial-gradient(40% 150% at 25% 100%, color-mix(in srgb, var(--ft-fio-1) var(--ft-luz-caixa), transparent), transparent 90%),
+    radial-gradient(40% 150% at 75% 100%, color-mix(in srgb, var(--ft-fio-3) var(--ft-luz-caixa), transparent), transparent 90%),
+    linear-gradient(0deg, color-mix(in srgb, var(--ft-fio-2) var(--ft-luz-caixa), transparent), color-mix(in srgb, var(--ft-fio-2) calc(var(--ft-luz-caixa) / 3), transparent)) !important;
+  background-size: 170% 100%, 170% 100%, 100% 100% !important;
+  background-position: 0% 100%, 100% 100%, 0 0 !important;
+  background-repeat: no-repeat !important;
+  transition: opacity var(--ft-dur-luz) var(--ft-curva-conteudo), transform var(--ft-dur-luz) var(--ft-curva-assentar) !important;
+}
+/* Fio bem fino na borda de baixo da caixa, contornando a borda e sumindo para os lados. */
+:root:root[data-theme] .caixa.caixa::after {
+  content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; z-index: 2 !important; pointer-events: none !important; opacity: 0 !important;
+  border-radius: inherit !important; background: none !important; box-shadow: none !important;
+  border: 0 !important; border-bottom: var(--ft-fio-caixa) solid var(--ft-fio-2) !important;
+  filter: drop-shadow(0 -1px 3px color-mix(in srgb, var(--ft-fio-2) 70%, transparent)) !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 22%, #000 78%, transparent 96%) !important;
+  mask-image: linear-gradient(90deg, transparent 4%, #000 22%, #000 78%, transparent 96%) !important;
+  transition: opacity var(--ft-dur-luz) var(--ft-curva-conteudo) !important;
+}
+:root:root[data-theme] .caixa.caixa:focus-within::before,
+:root:root[data-theme] .dock.pensando .caixa.caixa::before { opacity: 1 !important; transform: scaleY(1) !important; animation: ft-luz-caixa var(--ft-dur-respirar) ease-in-out infinite alternate !important; }
+:root:root[data-theme] .caixa.caixa:focus-within::after { opacity: 1 !important; }
+
+/* Destinos da base (celular): ícone em cima, legenda curta embaixo; o atual na cor da página. */
+:root:root[data-theme] .cmd.fg-nav-item--active,
+:root:root[data-theme] .cmd[aria-expanded="true"] { color: var(--ft-acento); }
+
+/* ── Mensagens ── */
+:root:root[data-theme] .fg-msg-user { background: var(--ft-acento); color: #fff; border-color: transparent; border-radius: 18px 18px 6px 18px; }
+
+/* ── Janelas, folhas e painéis: acrílico com borda branca, véu claro ── */
+:root:root[data-theme] :is(.janela, .painel) {
+  background: var(--ft-acrilico);
+  -webkit-backdrop-filter: var(--ft-filtro-acrilico); backdrop-filter: var(--ft-filtro-acrilico);
+  border: 0;
+  box-shadow: var(--ft-sombra-janela);
+}
+:root:root[data-theme] .janela { border-radius: var(--ft-raio-janela); }
+:root:root[data-theme] :is(.janela-veu, .veu) {
+  background: var(--ft-veu);
+  -webkit-backdrop-filter: var(--ft-filtro-veu); backdrop-filter: var(--ft-filtro-veu);
+}
+:root:root[data-theme] :is(.janela-topo, .painel-topo) { border-bottom-color: var(--ft-borda-branca); }
+
+/* Segmentado (grupos de botões): trilho de vidro; dentro de acrílico, sem vidro. */
+:root:root[data-theme] .fg-toggle-group.fg-toggle-group {
+  background: var(--ft-vidro);
+  -webkit-backdrop-filter: var(--ft-filtro-vidro); backdrop-filter: var(--ft-filtro-vidro);
+  box-shadow: var(--ft-sombra-vidro);
+}
+:root:root[data-theme] :is(.janela, .painel, .app-top, .dock) .fg-toggle-group.fg-toggle-group {
+  background: rgba(17, 17, 27, 0.05); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+
+/* Sinal no item: fio só de lado (o fio do topo é só da página). */
+:root:root[data-theme] .sinal-fio:not(.lado) {
+  top: 18%; bottom: 18%; left: 0; right: auto; width: 2px; height: auto;
+  background: linear-gradient(180deg, transparent, var(--sinal), transparent);
+}
+
+/* Coluna de pacientes: o toque de cor do Filete. */
+:root:root[data-theme] .coluna { background: var(--ft-acento-coluna); }
+
+/* Pensando (o botão de enviar virou o de parar): a caixa toda fica colorida e a cor se move como fumaça. O fio de baixo
+   não muda: continua parado e só aparece com a caixa em foco. */
+:root:root[data-theme] .dock.pensando .caixa.caixa::before {
+  opacity: 1 !important; transform: none !important;
+  background-image:
+    radial-gradient(30% 70% at 50% 50%, color-mix(in srgb, var(--ft-fio-1) var(--ft-luz-pensar), transparent), transparent 100%),
+    radial-gradient(26% 60% at 50% 50%, color-mix(in srgb, var(--ft-fio-2) var(--ft-luz-pensar), transparent), transparent 100%),
+    radial-gradient(36% 80% at 50% 50%, color-mix(in srgb, var(--ft-fio-3) calc(var(--ft-luz-pensar) * 0.8), transparent), transparent 100%),
+    linear-gradient(0deg, color-mix(in srgb, var(--ft-fio-2) var(--ft-luz-caixa), transparent), color-mix(in srgb, var(--ft-fio-2) calc(var(--ft-luz-caixa) / 2), transparent)) !important;
+  background-size: 170% 260%, 210% 230%, 250% 280%, 100% 100% !important;
+  background-repeat: no-repeat !important;
+  animation: ft-fumaca var(--ft-dur-pensar) ease-in-out infinite alternate !important;
+}
+
+@keyframes ft-acende { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes ft-luz-caixa { from { background-position: 0% 100%, 100% 100%, 0 0; } to { background-position: 100% 100%, 0% 100%, 0 0; } }
+@keyframes ft-fumaca {
+  0% { background-position: 10% 100%, 90% 100%, 50% 100%, 0 0; }
+  30% { background-position: 55% 45%, 30% 85%, 85% 60%, 0 0; }
+  60% { background-position: 95% 80%, 65% 25%, 15% 75%, 0 0; }
+  100% { background-position: 35% 30%, 5% 70%, 70% 20%, 0 0; }
+}
+
+/* ── Celular (até 767px) ── */
+@media (max-width: 767px) {
+  :root:root[data-theme] .app-top::before { height: 1px; box-shadow: var(--ft-brilho-fio-celular); }
+  /* Caixa em vidro translúcido de opacidade baixa, com borda branca. */
+  :root:root[data-theme] .caixa.caixa,
+  :root:root[data-theme] .caixa.caixa:focus-within,
+  :root:root[data-theme] .caixa.caixa:hover {
+    background: var(--ft-vidro-caixa) !important;
+    -webkit-backdrop-filter: var(--ft-filtro-vidro) !important; backdrop-filter: var(--ft-filtro-vidro) !important;
+    border-color: var(--ft-borda-branca) !important;
+    box-shadow: 0 0 0 0.5px var(--ft-contorno-fora) !important;
+  }
+  /* Destinos: ícone em cima, legenda de 11px embaixo. */
+  :root:root[data-theme] .cmds { grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: stretch; gap: 0; }
+  :root:root[data-theme] .cmd { flex-direction: column; gap: 2px; min-height: 52px; padding: 4px; font-size: 11px; line-height: 1.2; background: transparent; }
+  :root:root[data-theme] .cmd svg { width: 22px; height: 22px; }
+  :root:root[data-theme] .cmd.fg-nav-item--active { background: transparent; }
+  :root:root[data-theme] :is(.cmd.vivo, .cmd.pend)::after { position: absolute; order: 0; top: 4px; right: calc(50% - 17px); width: 7px; height: 7px; }
+  /* A janela vira folha: pegador na cor da página. */
+  :root:root[data-theme] :is(.janela, .painel)::before {
+    content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 999px; z-index: 3;
+    background: linear-gradient(90deg, var(--ft-fio-1), var(--ft-fio-2), var(--ft-fio-3));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root[data-theme] .app-top::before { animation: none; }
+  :root:root[data-theme] .dock.pensando .caixa.caixa::before { animation: none !important; }
+  :root:root[data-theme] .caixa.caixa::before { animation: none !important; transition: opacity var(--ft-dur-cor) !important; transform: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root:root[data-theme] :is(.app-top, .dock, .janela, .painel, .caixa.caixa) { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}

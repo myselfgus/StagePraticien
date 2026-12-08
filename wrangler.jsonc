@@ -1,0 +1,118 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dr-doctor",
+  "main": "src/index.ts",
+  // src/settlerui.css (design system SettlerUI) entra no Worker como texto e é servido em /settlerui.css.
+  "rules": [{ "type": "Text", "globs": ["**/*.css"], "fallthrough": true }],
+  "account_id": "definido-na-implantacao",
+  "compatibility_date": "2026-09-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "doctor.exemplo.com", "custom_domain": true }],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true },
+    "traces": { "enabled": true }
+  },
+
+  "d1_databases": [
+    // Cadastro dos pacientes (D1 do dr-clientes): só leitura daqui.
+    { "binding": "DB", "database_name": "dr-clientes", "database_id": "b70ab8a5-25c2-4dd5-83fa-c133a73e0fd3" },
+    // Horários e pagamentos de todos os pacientes (D1 do dr-agenda): só leitura daqui.
+    { "binding": "AGENDA_DB", "database_name": "dr-agenda", "database_id": "c00ab4f9-34a0-4bdf-8d4f-565a45fbb0cd" }
+  ],
+
+  // wai-bucket inteiro: pastas patients/, arquivos que o médico envia na conversa (medico/uploads/), imagens e áudios do WMM.
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "wai-bucket" }],
+
+  // Mesma chave do Gemini do wsm/wtm/dr-clientes.
+  "secrets_store_secrets": [
+    { "binding": "GEMINI_API_KEY", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "GEMINI_API_KEY" },
+    // Conta de serviço do Google Cloud (a mesma do wmm e do wsm): os embeddings da Vertex não aceitam chave de API.
+    { "binding": "GCP_SERVICE_ACCOUNT", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "GCP_SERVICE_ACCOUNT" },
+    // Token do AI Gateway (cf-aig-authorization): Claude pela API da Anthropic, chave guardada no gateway (src/claude.ts).
+    { "binding": "CF_AIG_TOKEN", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "CF_AIG_TOKEN" }
+  ],
+
+  // Memória própria do DoctorAgent + leitura da memória de cada paciente nos outros workers (perfil = slug em todos).
+  "agent_memory": [
+    { "binding": "MEMORY", "namespace": "dr-doctor" },
+    { "binding": "PATIENT_MEMORY", "namespace": "wsk-patients" },
+    { "binding": "WTM_MEMORY", "namespace": "wtm" },
+    { "binding": "WSM_MEMORY", "namespace": "wsm-patients" },
+    { "binding": "WLS_MEMORY", "namespace": "wls-patients" },
+    { "binding": "CLIENTES_MEMORY", "namespace": "dr-clientes" }
+  ],
+
+  // Workers AI: conversão de PDF, Word, planilha e imagem do wai-bucket para texto (toMarkdown).
+  "ai": { "binding": "AI" },
+
+  "services": [
+    // Entrada da página do médico (UAE, conta Cloudflare): /entrar* e /sair vão para lá; RPC sessaoMedico(cookie).
+    { "binding": "UAE", "service": "uae" },
+    { "binding": "WMM", "service": "wmm", "entrypoint": "WmmRPC" },
+    { "binding": "WTM", "service": "wtm", "entrypoint": "WtmRPC" },
+    { "binding": "WTM_HTTP", "service": "wtm" },
+    { "binding": "WSM", "service": "wsm", "entrypoint": "WsmRPC" },
+    { "binding": "WLS", "service": "wls", "entrypoint": "WlsRPC" },
+    { "binding": "WSK", "service": "wsk", "entrypoint": "WskRPC" },
+    { "binding": "CLIENTES", "service": "dr-clientes", "entrypoint": "ClientesRPC" },
+    // Agenda e pagamento (criar, remarcar, confirmar, cancelar, link de pagamento, sala, convite).
+    { "binding": "AGENDA", "service": "dr-agenda", "entrypoint": "AgendaRPC" },
+    { "binding": "TELE", "service": "dr-teleconsulta", "entrypoint": "TeleconsultaRPC" },
+    // Ambiance (consulta: abrir, gravar, encerrar): /area/ambiance/* é repassado a AmbianceRPC.medico (src/ambiancerotas.ts).
+    { "binding": "AMBIANCE", "service": "s-ambiance", "entrypoint": "AmbianceRPC" },
+    // Terminologia oficial (CID-10, medicamentos, posologia, interações, normas, protocolos).
+    { "binding": "LCC", "service": "lcc", "entrypoint": "LccRPC" },
+    { "binding": "WRP", "service": "wrp", "entrypoint": "WrpRPC" },
+    // Apotheca: a ferramenta prescrever manda o pedido ao PrescriberAgent e recebe a receita assinada.
+    { "binding": "APOTHECA", "service": "apotheca", "entrypoint": "ApothecaRpc" },
+    // Agentes da fábrica TNT associados ao dr-doctor.
+    { "binding": "TNT", "service": "tnt", "entrypoint": "TntRpc", "props": { "quem": "dr-doctor" } }
+  ],
+
+  // Busca no conteúdo do wai-bucket (mesma instância de AI Search do wsk).
+  // Memória central de cada paciente: índice do grafo (patients/{slug}/.agents/grafo.json). Namespace = paciente.
+  "vectorize": [{ "binding": "GRAFO", "index_name": "pacientes-grafo" }],
+
+  "ai_search": [{ "binding": "DOCS", "instance_name": "wsk" }],
+
+  // Navegador: ler páginas em modo leitura e gerar PDF de documentos.
+  "browser": { "binding": "BROWSER" },
+
+  "durable_objects": {
+    "bindings": [
+      // Um DoctorAgent só (instância "dr-gustavo"): conversas, arquivos e memória da página do médico.
+      { "name": "DoctorAgent", "class_name": "DoctorAgent" },
+      // PatientAgent de cada paciente (worker wsk) e ClienteAgent de cada paciente (worker dr-clientes), direto pelo Durable Object.
+      { "name": "PatientAgent", "class_name": "PatientAgent", "script_name": "wsk" },
+      { "name": "ClienteAgent", "class_name": "ClienteAgent", "script_name": "dr-clientes" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DoctorAgent"] }],
+
+  // Secrets (wrangler secret put): DOCTOR_CRM (número do CRM que abre a página), DOCTOR_SESSION_SECRET (assinatura do cookie).
+  "vars": {
+    "TIMEZONE": "America/Sao_Paulo",
+    // Médico no Apotheca (o DoctorAgent só dá o ok para pedidos deste médico).
+    "APOTHECA_MEDICO": "CRM-SP-218133",
+    // Primeiro dia (AAAA-MM-DD, São Paulo) em que um horário passado sem consulta aberta no Ambiance vira "não realizada"
+    // (o mesmo corte do dr-agenda). Sem ela, nada é marcado.
+    "SESSAO_DESDE": "2026-12-06",
+    "TELE_PUBLIC_BASE": "https://tele.exemplo.com",
+    "AGENDA_PUBLIC_BASE": "https://agenda.exemplo.com",
+    "PACIENTE_PUBLIC_BASE": "https://paciente.exemplo.com",
+    "WSK_PUBLIC_BASE": "https://ask.exemplo.dev",
+    "GEMINI_API_BASE": "https://aiplatform.googleapis.com",
+    "GEMINI_MODEL": "gemini-4-argon",
+    "CONVERSA_MODEL": "gemini-4-hydrogen",
+    "CONVERSA_THINKING": "medium",
+    "RAPIDO_MODEL": "gemini-4-hydrogen",
+    "EMBEDDING_MODEL": "gemini-embedding-2",
+    "GEMINI_MODEL_RESERVA": "",
+    "GCP_PROJECT_ID": "zerozero44",
+    "CLOUDFLARE_ACCOUNT_ID": "definido-na-implantacao",
+    "AI_GATEWAY_ID": "default"
+  }
+}
