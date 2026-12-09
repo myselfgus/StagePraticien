@@ -1,12 +1,24 @@
 <p align="center">
-  <img src="docs/marca/praticien-logo.svg" alt="Praticien" width="560">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/voither-fina-escuro.svg">
+    <img src="docs/marca/voither-fina.svg" alt="Voither" width="240">
+  </picture>
 </p>
 
 <p align="center">
-  <img alt="Em produção" src="https://img.shields.io/badge/status-em%20produ%C3%A7%C3%A3o-47745f?style=flat-square">
-  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers%20%C2%B7%20Agents%20SDK-345a49?style=flat-square">
-  <img alt="DoctorAgent" src="https://img.shields.io/badge/agente-DoctorAgent-47745f?style=flat-square">
-  <img alt="A2A e RPC" src="https://img.shields.io/badge/integra%C3%A7%C3%A3o-A2A%20%C2%B7%20RPC%20%C2%B7%20MCP-345a49?style=flat-square">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/praticien-logo-escuro.svg">
+    <img src="docs/marca/praticien-logo.svg" alt="Voither Praticien" width="340">
+  </picture>
+</p>
+
+<h1 align="center">Voither Praticien · a página do médico e o DoctorAgent</h1>
+
+<p align="center">
+  <img alt="Em produção" src="https://img.shields.io/badge/status-em%20produ%C3%A7%C3%A3o-00764F?style=flat-square">
+  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers%20%C2%B7%20Agents%20SDK-00764F?style=flat-square">
+  <img alt="DoctorAgent" src="https://img.shields.io/badge/agente-DoctorAgent-00764F?style=flat-square">
+  <img alt="A2A e RPC" src="https://img.shields.io/badge/integra%C3%A7%C3%A3o-A2A%20%C2%B7%20RPC%20%C2%B7%20MCP-00764F?style=flat-square">
 </p>
 
 <p align="center">
@@ -23,6 +35,7 @@ Este repositório é o worker `dr-doctor` (Cloudflare Workers, TypeScript). Ele 
 
 ## Sumário
 
+- [Na Voither](#na-voither)
 - [O que o Praticien faz](#o-que-o-praticien-faz)
 - [Arquitetura](#arquitetura)
 - [Como uma mensagem é respondida](#como-uma-mensagem-é-respondida)
@@ -39,10 +52,79 @@ Este repositório é o worker `dr-doctor` (Cloudflare Workers, TypeScript). Ele 
 - [Ligações com a plataforma](#ligações-com-a-plataforma)
 - [Segurança e privacidade](#segurança-e-privacidade)
 - [Identidade visual](#identidade-visual)
+- [Recursos e dados](#recursos-e-dados)
 - [Tecnologia](#tecnologia)
+- [Comandos](#comandos)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Testes](#testes)
+- [Sobre esta cópia pública](#sobre-esta-cópia-pública)
 - [Autoria](#autoria)
+
+## Na Voither
+
+A **Voither** é a plataforma. Cada módulo dela tem um nome, um ícone e uma cor. Este repositório é o **Voither Praticien** (Worker `dr-doctor`).
+
+| | Módulo | Papel | Cor | Código público |
+|---|---|---|---|---|
+| <img src="docs/marca/praticien.svg" alt="" height="22"> | **Voither Praticien** | médico | esmeralda `#00764F` | [StagePraticien](https://github.com/myselfgus/StagePraticien) |
+| <img src="docs/marca/utente.svg" alt="" height="22"> | Voither Utente | paciente | safira `#3A58C3` | [WorkerPatientAgent](https://github.com/myselfgus/WorkerPatientAgent) |
+| <img src="docs/marca/kalender.svg" alt="" height="22"> | Voither Kalender | agenda | água-marinha `#008399` | [StageSchedular](https://github.com/myselfgus/StageSchedular) |
+| <img src="docs/marca/ambiance.svg" alt="" height="22"> | Voither Ambiance | consulta | rubi `#AF283D` | [StageAmbiance](https://github.com/myselfgus/StageAmbiance), [WorkerScribeMeetings](https://github.com/myselfgus/WorkerScribeMeetings) |
+| <img src="docs/marca/sema.svg" alt="" height="22"> | Voither Sema | linguagem | ametista `#7945AB` | [StageSemiolex](https://github.com/myselfgus/StageSemiolex) |
+| <img src="docs/marca/apotheca.svg" alt="" height="22"> | Voither Apotheca | prescrição | topázio `#AB7306` | [apotheca](https://github.com/myselfgus/apotheca) |
+| <img src="docs/marca/ward.svg" alt="" height="22"> | Voither Ward | gestão | cornalina `#B64E10` | — |
+| <img src="docs/marca/polypress.svg" alt="" height="22"> | Voither Polypress | mídia | turmalina `#A8347F` | [WorkerMultimodalMedia](https://github.com/myselfgus/WorkerMultimodalMedia) |
+
+Infraestrutura comum aos módulos: [WorkerDevelopWorker](https://github.com/myselfgus/WorkerDevelopWorker), [UsersAccessEntrance](https://github.com/myselfgus/UsersAccessEntrance), [TrainingNewTrainees](https://github.com/myselfgus/TrainingNewTrainees), [LinguisticClinicalCorpus](https://github.com/myselfgus/LinguisticClinicalCorpus), [StageRTT](https://github.com/myselfgus/StageRTT), [StageMCP](https://github.com/myselfgus/StageMCP).
+
+### Com quem este serviço conversa
+
+```mermaid
+flowchart LR
+  n_dr_doctor(["Voither Praticien<br/>dr-doctor"]):::praticien
+  n_uae["UAE<br/>uae"]
+  n_wmm["Voither Polypress<br/>wmm"]:::polypress
+  n_wtm["WTM<br/>wtm"]
+  n_wsm["WSM<br/>wsm"]:::ambiance
+  n_wls["Voither Sema<br/>wls"]:::sema
+  n_wsk["PatientAgent<br/>wsk"]:::utente
+  n_dr_clientes["Voither Utente<br/>dr-clientes"]:::utente
+  n_dr_agenda["Voither Kalender<br/>dr-agenda"]:::kalender
+  n_dr_teleconsulta["RTT<br/>dr-teleconsulta"]
+  n_s_ambiance["Voither Ambiance<br/>s-ambiance"]:::ambiance
+  n_lcc["LCC<br/>lcc"]
+  n_wrp["WRP<br/>wrp"]
+  n_apotheca["Voither Apotheca<br/>apotheca"]:::apotheca
+  n_tnt["TNT<br/>tnt"]
+  n_dr_mcp["StageMCP<br/>dr-mcp"]
+  n_dr_doctor -->|"fetch"| n_uae
+  n_dr_doctor -->|"WmmRPC"| n_wmm
+  n_dr_doctor -->|"WtmRPC · fetch"| n_wtm
+  n_dr_doctor -->|"WsmRPC"| n_wsm
+  n_dr_doctor -->|"WlsRPC"| n_wls
+  n_dr_doctor -->|"WskRPC"| n_wsk
+  n_dr_doctor -->|"ClientesRPC"| n_dr_clientes
+  n_dr_doctor -->|"AgendaRPC"| n_dr_agenda
+  n_dr_doctor -->|"TeleconsultaRPC"| n_dr_teleconsulta
+  n_dr_doctor -->|"AmbianceRPC"| n_s_ambiance
+  n_dr_doctor -->|"LccRPC"| n_lcc
+  n_dr_doctor -->|"WrpRPC"| n_wrp
+  n_dr_doctor -->|"ApothecaRpc"| n_apotheca
+  n_dr_doctor -->|"TntRpc"| n_tnt
+  n_s_ambiance -->|"DoctorRPC"| n_dr_doctor
+  n_apotheca -->|"DoctorRPC"| n_dr_doctor
+  n_dr_mcp -->|"DoctorRPC"| n_dr_doctor
+  classDef praticien stroke:#00764F,stroke-width:2px
+  classDef utente stroke:#3A58C3,stroke-width:2px
+  classDef kalender stroke:#008399,stroke-width:2px
+  classDef ambiance stroke:#AF283D,stroke-width:2px
+  classDef sema stroke:#7945AB,stroke-width:2px
+  classDef apotheca stroke:#AB7306,stroke-width:2px
+  classDef polypress stroke:#A8347F,stroke-width:2px
+  style n_dr_doctor stroke-width:4px
+```
+
+As setas vêm das ligações de serviço declaradas no `wrangler.jsonc` deste repositório e dos outros repositórios públicos da Voither. O rótulo da seta é o ponto de entrada chamado (`fetch` quando a chamada é HTTP).
 
 ## O que o Praticien faz
 
@@ -78,12 +160,12 @@ flowchart LR
   rpc --> agente
 
   ferramentas --> agenda[Agenda]
-  ferramentas --> usager[Usager<br/>ClienteAgent]
+  ferramentas --> usager[Utente<br/>ClienteAgent]
   ferramentas --> wsk[WSK<br/>PatientAgent]
   ferramentas -->|A2A| ambiance[Ambiance<br/>AmbiAgent]
   ferramentas --> wtm[WTM]
   ferramentas --> wsm[WSM]
-  ferramentas --> wls[Semiolex]
+  ferramentas --> wls[Sema]
   ferramentas --> wmm[WMM]
   ferramentas --> lcc[LCC]
   ferramentas --> apo[Apotheca]
@@ -103,7 +185,7 @@ flowchart LR
 | AI Search | busca por significado no conteúdo do bucket |
 | Workers AI | conversão de PDF, Word, planilha e imagem para texto; modelos abertos da conversa; curadoria da tela de entrada |
 | Browser Rendering | leitura de páginas públicas e geração de PDF |
-| Service bindings | UAE, Agenda, Usager, Teleconsulta, Ambiance, WTM, WSM, Semiolex, WSK, WMM, LCC, Apotheca, TNT |
+| Service bindings | UAE, Agenda, Utente, Teleconsulta, Ambiance, WTM, WSM, Sema, WSK, WMM, LCC, Apotheca, TNT |
 
 ## Como uma mensagem é respondida
 
@@ -184,7 +266,7 @@ As ferramentas ficam em `src/ferramentas.ts`. São as mesmas para todos os model
 | Grupo | Ferramenta | O que faz |
 |---|---|---|
 | Pacientes | `pacientes` | busca no cadastro, com a situação de cada um |
-| | `cadastro` | lê e grava a ficha (nome, documento, contato, endereço) no Usager |
+| | `cadastro` | lê e grava a ficha (nome, documento, contato, endereço) no Utente |
 | | `pasta_paciente` | lê e escreve na pasta `patients/{slug}/`, incluindo as notas do `MEMORY.md` |
 | | `arquivos_paciente` | lista, traz, move e recebe arquivos em `arquivos/<tipo>/`; gera link de envio válido por 30 minutos |
 | Agenda | `agenda` | horários e pagamentos de todos os pacientes |
@@ -195,7 +277,7 @@ As ferramentas ficam em `src/ferramentas.ts`. São as mesmas para todos os model
 | | `encerrar_consulta` | a gravação segue para a transcrição |
 | | `transcricao` | transcrições do WTM |
 | | `documentacao` | nota e documentos da consulta do WSM |
-| | `painel_linguistico` | painel ASL, VDLP e GEM e a leitura do caso, do Semiolex |
+| | `painel_linguistico` | painel ASL, VDLP e GEM e a leitura do caso, do Sema |
 | Agentes | `patient_agent` | manda um pedido ao PatientAgent do paciente e espera a resposta |
 | | `cliente_agent` | lê a conversa do paciente na página dele e fala com o ClienteAgent |
 | Memória | `minha_memoria` | memória do próprio agente |
@@ -321,7 +403,7 @@ flowchart LR
   dir -->|Abrir consulta| am
 ```
 
-- **Coluna do paciente.** Ao abrir um paciente, a conversa passa a falar dele. A aba Arquivos organiza por consulta (transcrição, nota, atestado, documentos, áudio) e por tipo. A Ficha grava no Usager; o CPF já gravado não muda por aqui.
+- **Coluna do paciente.** Ao abrir um paciente, a conversa passa a falar dele. A aba Arquivos organiza por consulta (transcrição, nota, atestado, documentos, áudio) e por tipo. A Ficha grava no Utente; o CPF já gravado não muda por aqui.
 - **Agenda.** Horário de agora, mês com pontos, lista do dia com a linha de agora e pagamentos (recebido no mês e pendentes). "Marcar horário" abre uma janela pequena que grava na Agenda, a mesma criação que o agente faz por ferramenta.
 - **Sala.** Um horário que começou e não foi usado pode ter a sala fechada (e reaberta). A sala fixa do paciente continua existindo para os próximos horários.
 - **Ambiance.** Abre ao lado da conversa no mesmo endereço, e o paciente da consulta abre na coluna. No Chrome e no Edge pode flutuar numa janela por cima de tudo.
@@ -413,14 +495,14 @@ wai-bucket
 |---|---|
 | [UAE](https://github.com/myselfgus/UsersAccessEntrance) | entrada e sessão do médico |
 | [Agenda](https://github.com/myselfgus/StageSchedular) | horários, pagamentos, salas e convites |
-| [Usager](https://github.com/myselfgus/StageUsager) | cadastro e conversa do paciente na página dele (ClienteAgent) |
+| [Utente](https://github.com/myselfgus/StageUsager) | cadastro e conversa do paciente na página dele (ClienteAgent) |
 | [Teleconsulta](https://github.com/myselfgus/StageRTT) | salas de teleconsulta |
 | [Ambiance](https://github.com/myselfgus/StageAmbiance) | liberar e encerrar consulta (A2A), consultas e gravações |
 | [WTM](https://github.com/myselfgus/WorkerTranscribeMeeting) | transcrições |
 | [WSM](https://github.com/myselfgus/WorkerScribeMeetings) | nota e documentos da consulta |
-| [Semiolex](https://github.com/myselfgus/StageSemiolex) | painel linguístico e leitura do caso |
+| [Sema](https://github.com/myselfgus/StageSemiolex) | painel linguístico e leitura do caso |
 | [WSK](https://github.com/myselfgus/WorkerPatientAgent) | PatientAgent de cada paciente e a pasta `arquivos/` |
-| [WMM](https://github.com/myselfgus/WorkerMultimodalMedia) | imagem, fala, vídeo, apresentação, diagrama e documento |
+| [Polypress](https://github.com/myselfgus/WorkerMultimodalMedia) | imagem, fala, vídeo, apresentação, diagrama e documento |
 | [LCC](https://github.com/myselfgus/LinguisticClinicalCorpus) | terminologia oficial: CID, medicamentos, posologia, interações |
 | [Apotheca](https://github.com/myselfgus/apotheca) | receitas e documentos assinados |
 | [TNT](https://github.com/myselfgus/TrainingNewTrainees) | agentes da fábrica associados a este worker |
@@ -430,7 +512,7 @@ Quem chama o Praticien: o [StageMCP](https://github.com/myselfgus/StageMCP) (fer
 ## Segurança e privacidade
 
 - **Entrada.** Toda rota `/area*` confere a sessão no UAE a cada pedido. Sem sessão, a página leva a `/entrar` e as rotas de dados respondem 401.
-- **Dados de terceiros, somente leitura.** Os bancos da Agenda e do Usager são lidos direto, mas toda escrita passa pelo serviço dono.
+- **Dados de terceiros, somente leitura.** Os bancos da Agenda e do Utente são lidos direto, mas toda escrita passa pelo serviço dono.
 - **Nada é apagado de vez.** O que sai de uma pasta vai para `.trash/`; uma conversa apagada continua guardada, marcada como apagada.
 - **Caminhos.** Chaves do bucket e slugs de paciente são validados (sem `..`, sem barra inicial, tamanho limitado).
 - **Envio assinado.** O link de envio é de uso único, expira em 30 minutos e é recusado se o segredo não estiver configurado.
@@ -442,9 +524,45 @@ Este repositório não contém dados de pacientes. Nomes e exemplos em testes s�
 
 ## Identidade visual
 
-O Praticien usa a cor **esmeralda** (`#47745f`), contraparte do índigo da página do paciente, com a mesma luminosidade. O sistema de componentes é o SettlerUI (`src/settlerui.css`), com as fontes DM Serif Display, Urbanist, Nunito Sans e Roboto Mono. Os arquivos da marca ficam em `docs/marca/`.
+O Praticien usa a cor **esmeralda** (`#00764F`), contraparte do índigo da página do paciente, com a mesma luminosidade. O sistema de componentes é o SettlerUI (`src/settlerui.css`), com as fontes DM Serif Display, Urbanist, Nunito Sans e Roboto Mono. Os arquivos da marca ficam em `docs/marca/`.
 
 <p align="center"><img src="docs/marca/praticien.svg" alt="Símbolo do Praticien" width="72"></p>
+
+## Recursos e dados
+
+Onde este Worker guarda dados e o que ele usa da Cloudflare, lido do `wrangler.jsonc`.
+
+```mermaid
+flowchart LR
+  W(["Worker<br/>dr-doctor"])
+  W --- r1[("D1<br/>dr-clientes")]
+  W --- r2[("D1<br/>dr-agenda")]
+  W --- r3[("R2<br/>wai-bucket")]
+  W --- r4{{"Durable Object<br/>DoctorAgent"}}
+  W --- r5{{"Durable Object<br/>PatientAgent"}}
+  W --- r6{{"Durable Object<br/>ClienteAgent"}}
+  W --- r7["Workers AI"]
+  W --- r8["Agent Memory"]
+  W --- r9["Vectorize"]
+  W --- r10["AI Search"]
+  W --- r11["Browser Rendering"]
+  W --- r12["Secrets Store"]
+```
+
+| Recurso | Nome | Binding |
+|---|---|---|
+| D1 | `dr-clientes` | `DB` |
+| D1 | `dr-agenda` | `AGENDA_DB` |
+| R2 | `wai-bucket` | `BUCKET` |
+| Durable Object | `DoctorAgent` | `DoctorAgent` |
+| Durable Object | `PatientAgent` | `PatientAgent` |
+| Durable Object | `ClienteAgent` | `ClienteAgent` |
+| Workers AI | — | — |
+| Agent Memory | — | — |
+| Vectorize | — | — |
+| AI Search | — | — |
+| Browser Rendering | — | — |
+| Secrets Store | — | — |
 
 ## Tecnologia
 
@@ -459,6 +577,18 @@ O Praticien usa a cor **esmeralda** (`#47745f`), contraparte do índigo da pági
 | Observabilidade | logs e traces da Cloudflare, spans `gen_ai` |
 
 Para conferir o projeto: `npm run check` roda a checagem de tipos, os testes e um `wrangler deploy --dry-run`.
+
+## Comandos
+
+| Comando | O que roda |
+|---|---|
+| `npm run types` | `wrangler types` |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run test` | `node --experimental-strip-types --test test/*.test.ts` |
+| `npm run check` | `npm run typecheck && npm test && wrangler deploy --dry-run --outdir dist` |
+| `npm run deploy` | `wrangler deploy` |
+
+Nesta cópia, os endereços e identificadores do `wrangler.jsonc` são exemplos. Para publicar, é preciso trocar pelos da própria conta Cloudflare.
 
 ## Estrutura do repositório
 
@@ -495,6 +625,13 @@ docs/marca/         identidade visual
 ## Testes
 
 `npm test` roda os testes com o executor nativo do Node. Eles cobrem a agenda, o A2A com o Ambiance e a ferramenta de consulta, a leitura de arquivos, a coluna do paciente, as conversas, o envio assinado, as novas tentativas do modelo, o grafo de memória, a pasta do paciente e o fechamento de sala. As regras ficam em funções puras, sem rede, para serem testadas direto.
+
+## Sobre esta cópia pública
+
+- **Estado do código:** igual ao da fonte em 08/12/2026 (commit `e2c0f3d` da fonte).
+- **O que muda em relação à fonte:** 22 arquivos, em que endereços e identificadores de implantação foram trocados por exemplos. Os outros arquivos de código são idênticos, um a um.
+- **O que não vem:** as notas internas de desenvolvimento e o histórico de commits, que ficam na fonte.
+- **Uso:** público para leitura; todos os direitos reservados. Veja [LICENSE](LICENSE).
 
 ## Autoria
 
